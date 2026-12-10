@@ -79,7 +79,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
               placeholder="Escribe una acción, folio o comando... (Ctrl+K)"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="w-full text-sm outline-none text-[#0F1F16] placeholder-neutral-400 font-sans"
+              className="w-full text-sm bg-transparent outline-none text-[#0F1F16] placeholder-neutral-400 font-sans"
             />
             <button onClick={onClose} className="p-1 hover:bg-neutral-100 rounded-lg text-neutral-400">
               <X className="w-4 h-4" />

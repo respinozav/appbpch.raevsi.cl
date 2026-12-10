@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { Sidebar } from './components/Sidebar';
 import { CommandPalette } from './components/CommandPalette';
+import { ThemeToggle } from './components/ThemeToggle';
 import { LoginView } from './views/LoginView';
 import { DashboardView } from './views/DashboardView';
 import { IniciarProduccionView } from './views/IniciarProduccionView';
@@ -73,7 +75,7 @@ const MainAppContent: React.FC = () => {
   const currentInfo = viewTitles[currentView] || { title: 'Bioplast Chile', subtitle: 'Plataforma B2B' };
 
   return (
-    <div className="min-h-screen bg-[#F7FAF7] bg-botanical-dots flex flex-col">
+    <div className="min-h-screen bg-[#F7FAF7] dark:bg-[#061419] bg-botanical-dots dark:bg-botanical-dots-dark flex flex-col transition-colors duration-200">
       <Sidebar
         currentView={currentView}
         onNavigate={(v) => {
@@ -84,30 +86,34 @@ const MainAppContent: React.FC = () => {
       />
 
       <div className="md:pl-64 lg:pl-72 flex flex-col flex-1 min-w-0 transition-all">
-        <header className="hidden md:flex sticky top-0 z-20 h-16 bg-white/80 backdrop-blur-md border-b border-[#E5ECE6] px-6 lg:px-8 items-center justify-between no-print">
+        <header className="hidden md:flex sticky top-0 z-20 h-16 bg-white/80 dark:bg-[#0B2027]/85 backdrop-blur-md border-b border-[#E5ECE6] dark:border-[#1B3D47] px-6 lg:px-8 items-center justify-between no-print transition-colors duration-200">
           <div>
-            <h2 className="text-sm font-display font-extrabold text-[#0D3B22] leading-tight">
+            <h2 className="text-sm font-display font-extrabold text-[#0D3B22] dark:text-[#6EE7B7] leading-tight">
               {currentInfo.title}
             </h2>
-            <p className="text-[11px] text-neutral-400">
+            <p className="text-[11px] text-neutral-400 dark:text-[#82AAB0]">
               {currentInfo.subtitle}
             </p>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             <button
               onClick={() => setCommandOpen(true)}
-              className="flex items-center gap-2 px-3 py-1.5 text-xs text-neutral-500 bg-[#F7FAF7] hover:bg-[#EEF6F0] hover:text-[#0D3B22] border border-[#E5ECE6] rounded-xl transition"
+              className="flex items-center gap-2 px-3 py-1.5 text-xs text-neutral-500 dark:text-[#A4C7C0] bg-[#F7FAF7] dark:bg-[#0F2932] hover:bg-[#EEF6F0] dark:hover:bg-[#143742] hover:text-[#0D3B22] dark:hover:text-[#6EE7B7] border border-[#E5ECE6] dark:border-[#1B3D47] rounded-xl transition cursor-pointer"
             >
-              <Search className="w-3.5 h-3.5 text-neutral-400" />
+              <Search className="w-3.5 h-3.5 text-neutral-400 dark:text-[#678E96]" />
               <span>Acceso rápido</span>
-              <kbd className="font-mono text-[10px] bg-white px-1.5 py-0.5 rounded border border-[#E5ECE6] text-neutral-600">
+              <kbd className="font-mono text-[10px] bg-white dark:bg-[#07181E] px-1.5 py-0.5 rounded border border-[#E5ECE6] dark:border-[#1B3D47] text-neutral-600 dark:text-[#8EB5BE]">
                 ⌘K
               </kbd>
             </button>
 
-            <div className="flex items-center gap-2 text-xs font-mono text-neutral-500 pl-3 border-l border-[#E5ECE6]">
-              <span className="w-2 h-2 rounded-full bg-[#15803D]" />
+            <div className="pl-3 border-l border-[#E5ECE6] dark:border-[#1B3D47]">
+              <ThemeToggle />
+            </div>
+
+            <div className="flex items-center gap-2 text-xs font-mono text-neutral-500 dark:text-[#8EB5BE] pl-3 border-l border-[#E5ECE6] dark:border-[#1B3D47]">
+              <span className="w-2 h-2 rounded-full bg-[#15803D] dark:bg-[#2DD4BF]" />
               <span>appbpch.raevsi.cl</span>
             </div>
           </div>
@@ -155,9 +161,11 @@ const MainAppContent: React.FC = () => {
 
 export const App: React.FC = () => {
   return (
-    <AuthProvider>
-      <MainAppContent />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <MainAppContent />
+      </AuthProvider>
+    </ThemeProvider>
   );
 };
 

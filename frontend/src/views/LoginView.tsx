@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { useAuth } from '../context/AuthContext';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { Shield, ArrowRight, Loader2, Lock, Mail, Award, Clock } from 'lucide-react';
 
 export const LoginView: React.FC = () => {
@@ -40,12 +41,15 @@ export const LoginView: React.FC = () => {
       <div className="w-full md:w-[48%] lg:w-[42%] bg-white p-8 sm:p-12 lg:p-16 flex flex-col justify-between border-r border-[#E5ECE6] shadow-sm">
         {/* Brand Header */}
         <div>
-          <div className="flex items-center gap-2.5">
-            <img 
-              src="/logo-bioplast.png" 
-              alt="Bioplast Ecological Innovation" 
-              className="h-10 w-auto object-contain"
-            />
+          <div className="flex items-center justify-between gap-2.5">
+            <div className="inline-flex items-center dark:bg-white/95 dark:px-2.5 dark:py-1 dark:rounded-xl dark:shadow-xs">
+              <img 
+                src="/logo-bioplast.png" 
+                alt="Bioplast Ecological Innovation" 
+                className="h-10 w-auto object-contain"
+              />
+            </div>
+            <ThemeToggle compact />
           </div>
 
           <div className="mt-12">

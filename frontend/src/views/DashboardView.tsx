@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { api, DashboardMetricsData } from '../api/client';
+import { useTheme } from '../context/ThemeContext';
 import { 
   Factory, Award, Leaf, Layers, ArrowUpRight, 
   RefreshCw, CheckCircle2, AlertTriangle, ShieldCheck, 
@@ -20,6 +21,7 @@ const getInitialMonthDates = () => {
 };
 
 export const DashboardView: React.FC<{ onNavigate?: (view: string) => void }> = ({ onNavigate }) => {
+  const { isDark } = useTheme();
   const initialDates = getInitialMonthDates();
   const [period, setPeriod] = useState<string>('month');
   const [fechaDesde, setFechaDesde] = useState<string>(initialDates.desde);
@@ -457,9 +459,9 @@ export const DashboardView: React.FC<{ onNavigate?: (view: string) => void }> = 
                         >
                           <polyline
                             fill="none"
-                            stroke="#0D3B22"
+                            stroke={isDark ? '#2DD4BF' : '#0D3B22'}
                             strokeWidth="1.2"
-                            strokeOpacity="0.75"
+                            strokeOpacity={isDark ? '0.9' : '0.75'}
                             strokeLinecap="round"
                             strokeLinejoin="round"
                             vectorEffect="non-scaling-stroke"
@@ -486,8 +488,8 @@ export const DashboardView: React.FC<{ onNavigate?: (view: string) => void }> = 
                                 cx={x}
                                 cy={y}
                                 r="1.5"
-                                fill="#FFFFFF"
-                                stroke="#0D3B22"
+                                fill={isDark ? '#0B2027' : '#FFFFFF'}
+                                stroke={isDark ? '#2DD4BF' : '#0D3B22'}
                                 strokeWidth="1"
                                 vectorEffect="non-scaling-stroke"
                               />
@@ -1032,7 +1034,7 @@ export const DashboardView: React.FC<{ onNavigate?: (view: string) => void }> = 
                             cy="110"
                             r={radius}
                             fill="transparent"
-                            stroke="#F0F4F1"
+                            stroke={isDark ? '#14353F' : '#F0F4F1'}
                             strokeWidth="20"
                           />
 

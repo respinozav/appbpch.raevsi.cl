@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useAuth } from '../context/AuthContext';
+import { ThemeToggle } from './ThemeToggle';
 import {
   PlusCircle, Layers, FileCheck, Users, User, LogOut,
   Search, Menu, X, Shield, ChevronRight, Sparkles, Factory,
@@ -123,11 +124,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentView, onNavigate, onOpe
         {/* Brand Header */}
         <div className="p-4 sm:p-5 pb-3">
           <div className="flex items-center">
-            <img
-              src="/logo-bioplast.png"
-              alt="Bioplast Ecological Innovation"
-              className="h-10 w-auto object-contain"
-            />
+            <div className="inline-flex items-center dark:bg-white/95 dark:px-2.5 dark:py-1 dark:rounded-xl dark:shadow-xs transition-colors">
+              <img
+                src="/logo-bioplast.png"
+                alt="Bioplast Ecological Innovation"
+                className="h-10 w-auto object-contain"
+              />
+            </div>
           </div>
 
           {/* Plant status pill */}
@@ -256,20 +259,25 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentView, onNavigate, onOpe
 
         {/* Mobile Brand Title */}
         <div className="flex items-center gap-2">
-          <img
-            src="/logo-bioplast.png"
-            alt="Bioplast Ecological Innovation"
-            className="h-7 w-auto object-contain"
-          />
+          <div className="inline-flex items-center dark:bg-white/95 dark:px-2 dark:py-0.5 dark:rounded-lg">
+            <img
+              src="/logo-bioplast.png"
+              alt="Bioplast Ecological Innovation"
+              className="h-7 w-auto object-contain"
+            />
+          </div>
         </div>
 
-        {/* User shortcut */}
-        <button
-          onClick={() => onNavigate('perfil')}
-          className="w-8 h-8 rounded-full bg-[#EEF6F0] border border-[#15803D]/30 text-[#0D3B22] font-bold text-xs flex items-center justify-center cursor-pointer"
-        >
-          {user?.nombre_completo?.charAt(0) || 'U'}
-        </button>
+        {/* Theme Toggle + User shortcut */}
+        <div className="flex items-center gap-2">
+          <ThemeToggle compact />
+          <button
+            onClick={() => onNavigate('perfil')}
+            className="w-8 h-8 rounded-full bg-[#EEF6F0] border border-[#15803D]/30 text-[#0D3B22] font-bold text-xs flex items-center justify-center cursor-pointer"
+          >
+            {user?.nombre_completo?.charAt(0) || 'U'}
+          </button>
+        </div>
       </div>
 
       {/* 3. MOBILE SLIDE-OUT DRAWER (Smooth Sheet from Left) */}
