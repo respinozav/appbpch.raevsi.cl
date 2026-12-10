@@ -76,21 +76,40 @@ html.dark ::-webkit-scrollbar-thumb:hover {
     background-color: #0B2027;
   }
   html.dark .bg-white\/80:not(.printable-area):not(.printable-area *),
-  html.dark .bg-white\/90:not(.printable-area):not(.printable-area *) {
-    background-color: rgba(11, 32, 39, 0.88);
+  html.dark .bg-white\/85:not(.printable-area):not(.printable-area *),
+  html.dark .bg-white\/90:not(.printable-area):not(.printable-area *),
+  html.dark .bg-white\/95:not(.printable-area):not(.printable-area *) {
+    background-color: rgba(11, 32, 39, 0.9);
   }
-  html.dark .bg-\[\#F7FAF7\]:not(.printable-area):not(.printable-area *) {
-    background-color: #07171D;
+  html.dark .bg-\[\#F7FAF7\]:not(.printable-area):not(.printable-area *),
+  html.dark .bg-\[\#F7FAF7\]\/40:not(.printable-area):not(.printable-area *),
+  html.dark .bg-\[\#F7FAF7\]\/50:not(.printable-area):not(.printable-area *),
+  html.dark .bg-\[\#F7FAF7\]\/60:not(.printable-area):not(.printable-area *),
+  html.dark .bg-\[\#F7FAF7\]\/70:not(.printable-area):not(.printable-area *),
+  html.dark .bg-\[\#F7FAF7\]\/80:not(.printable-area):not(.printable-area *) {
+    background-color: #081A21;
   }
   html.dark .bg-\[\#EEF6F0\]:not(.printable-area):not(.printable-area *),
+  html.dark .bg-\[\#EEF6F0\]\/40:not(.printable-area):not(.printable-area *),
+  html.dark .bg-\[\#EEF6F0\]\/50:not(.printable-area):not(.printable-area *),
   html.dark .bg-\[\#EEF6F0\]\/60:not(.printable-area):not(.printable-area *) {
     background-color: #102B34;
   }
   html.dark .bg-neutral-50:not(.printable-area):not(.printable-area *),
   html.dark .bg-neutral-50\/50:not(.printable-area):not(.printable-area *),
+  html.dark .bg-neutral-50\/80:not(.printable-area):not(.printable-area *),
   html.dark .bg-neutral-100:not(.printable-area):not(.printable-area *),
-  html.dark .bg-neutral-100\/70:not(.printable-area):not(.printable-area *) {
+  html.dark .bg-neutral-100\/60:not(.printable-area):not(.printable-area *),
+  html.dark .bg-neutral-100\/70:not(.printable-area):not(.printable-area *),
+  html.dark .bg-neutral-100\/80:not(.printable-area):not(.printable-area *) {
     background-color: #0E262E;
+  }
+  html.dark .bg-neutral-200:not(.printable-area):not(.printable-area *),
+  html.dark .bg-neutral-200\/60:not(.printable-area):not(.printable-area *),
+  html.dark .bg-neutral-200\/70:not(.printable-area):not(.printable-area *),
+  html.dark .bg-neutral-200\/80:not(.printable-area):not(.printable-area *),
+  html.dark .bg-neutral-300:not(.printable-area):not(.printable-area *) {
+    background-color: #163641;
   }
 
   /* Primary solid buttons keep rich teal-emerald background */
@@ -105,11 +124,30 @@ html.dark ::-webkit-scrollbar-thumb:hover {
     background-color: #14B8A6;
   }
   html.dark .hover\:bg-\[\#EEF6F0\]:hover:not(.printable-area):not(.printable-area *),
+  html.dark .hover\:bg-\[\#EEF6F0\]\/20:hover:not(.printable-area):not(.printable-area *),
+  html.dark .hover\:bg-\[\#EEF6F0\]\/30:hover:not(.printable-area):not(.printable-area *),
+  html.dark .hover\:bg-\[\#F7FAF7\]:hover:not(.printable-area):not(.printable-area *),
+  html.dark .hover\:bg-\[\#F7FAF7\]\/80:hover:not(.printable-area):not(.printable-area *),
   html.dark .hover\:bg-neutral-50:hover:not(.printable-area):not(.printable-area *),
   html.dark .hover\:bg-neutral-100:hover:not(.printable-area):not(.printable-area *),
+  html.dark .hover\:bg-neutral-100\/60:hover:not(.printable-area):not(.printable-area *),
   html.dark .hover\:bg-neutral-100\/70:hover:not(.printable-area):not(.printable-area *),
+  html.dark .hover\:bg-neutral-100\/80:hover:not(.printable-area):not(.printable-area *),
+  html.dark .hover\:bg-neutral-200:hover:not(.printable-area):not(.printable-area *),
+  html.dark .hover\:bg-neutral-200\/50:hover:not(.printable-area):not(.printable-area *),
+  html.dark .hover\:bg-neutral-200\/70:hover:not(.printable-area):not(.printable-area *),
+  html.dark .hover\:bg-neutral-300:hover:not(.printable-area):not(.printable-area *),
   html.dark .hover\:bg-white:hover:not(.printable-area):not(.printable-area *) {
-    background-color: #143640;
+    background-color: #133540;
+  }
+  html.dark .hover\:bg-\[\#15803D\]\/10:hover:not(.printable-area):not(.printable-area *),
+  html.dark .hover\:bg-emerald-50:hover:not(.printable-area):not(.printable-area *),
+  html.dark .hover\:bg-emerald-100:hover:not(.printable-area):not(.printable-area *) {
+    background-color: rgba(20, 184, 166, 0.2);
+  }
+  html.dark .hover\:bg-amber-50:hover:not(.printable-area):not(.printable-area *),
+  html.dark .hover\:bg-amber-100:hover:not(.printable-area):not(.printable-area *) {
+    background-color: rgba(245, 158, 11, 0.22);
   }
 
   /* Borders */
@@ -147,7 +185,8 @@ html.dark ::-webkit-scrollbar-thumb:hover {
   /* Semantic Soft Tints (Badges & Callouts) */
   html.dark .bg-emerald-50:not(.printable-area):not(.printable-area *),
   html.dark .bg-emerald-50\/50:not(.printable-area):not(.printable-area *),
-  html.dark .bg-emerald-100:not(.printable-area):not(.printable-area *) {
+  html.dark .bg-emerald-100:not(.printable-area):not(.printable-area *),
+  html.dark .bg-emerald-100\/80:not(.printable-area):not(.printable-area *) {
     background-color: rgba(16, 185, 129, 0.16);
   }
   html.dark .text-emerald-800:not(.printable-area):not(.printable-area *),
@@ -161,7 +200,9 @@ html.dark ::-webkit-scrollbar-thumb:hover {
   html.dark .bg-amber-50:not(.printable-area):not(.printable-area *),
   html.dark .bg-amber-50\/40:not(.printable-area):not(.printable-area *),
   html.dark .bg-amber-50\/50:not(.printable-area):not(.printable-area *),
-  html.dark .bg-amber-100:not(.printable-area):not(.printable-area *) {
+  html.dark .bg-amber-50\/80:not(.printable-area):not(.printable-area *),
+  html.dark .bg-amber-100:not(.printable-area):not(.printable-area *),
+  html.dark .bg-amber-100\/70:not(.printable-area):not(.printable-area *) {
     background-color: rgba(245, 158, 11, 0.14);
   }
   html.dark .text-amber-800:not(.printable-area):not(.printable-area *),
