@@ -364,40 +364,40 @@ export const DashboardView: React.FC<{ onNavigate?: (view: string) => void }> = 
         {/* KPI 4: Lotes Retenidos (Tipo Advertencia) */}
         <motion.div
           whileHover={{ y: -2 }}
-          className="bg-gradient-to-br from-red-50/70 via-white to-amber-50/30 p-5 rounded-2xl border border-red-200/90 shadow-sm flex flex-col justify-between"
+          className="bg-gradient-to-br from-red-50/70 via-white to-amber-50/30 dark:from-[#26161E] dark:via-[#0D2129] dark:to-[#211E16] p-5 rounded-2xl border border-red-200/90 dark:border-red-500/35 shadow-sm flex flex-col justify-between"
         >
-          <div className="flex items-center justify-between text-red-800 text-xs font-semibold">
+          <div className="flex items-center justify-between text-red-800 dark:text-red-300 text-xs font-semibold">
             <span className="flex items-center gap-1.5 font-bold">
               <span>Lotes Retenidos</span>
             </span>
-            <div className="w-8 h-8 rounded-lg bg-red-100 text-red-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-red-100 dark:bg-red-500/20 text-red-600 dark:text-red-300 border border-transparent dark:border-red-500/30 flex items-center justify-center">
               <AlertTriangle className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-4">
-            <div className="text-3xl font-display font-black text-red-700 tracking-tight flex items-baseline gap-2">
+            <div className="text-3xl font-display font-black text-red-700 dark:text-red-300 tracking-tight flex items-baseline gap-2">
               <span>{retenidosCount}</span>
-              <span className="text-sm font-normal text-red-400">LOTES</span>
+              <span className="text-sm font-normal text-red-400 dark:text-red-400/80">LOTES</span>
               <span
                 className={`text-xs font-bold px-2 py-0.5 rounded-full border ml-auto ${
                   retenidosCount > 0
-                    ? 'bg-red-100 text-red-700 border-red-200'
-                    : 'bg-neutral-100 text-neutral-500 border-neutral-200'
+                    ? 'bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-300 border-red-200 dark:border-red-500/35'
+                    : 'bg-neutral-100 dark:bg-[#102B34] text-neutral-500 dark:text-[#82AAB0] border-neutral-200 dark:border-[#1B3D47]'
                 }`}
               >
                 {retenidosCount > 0 ? `${retenidosPct}%` : '0%'}
               </span>
             </div>
-            <div className="text-xs text-red-600/90 mt-1 font-medium">
+            <div className="text-xs text-red-600/90 dark:text-red-300/85 mt-1 font-medium">
               Requiere Disposición / Calidad
             </div>
           </div>
-          <div className="mt-4 pt-3 border-t border-red-200/60 flex items-center justify-between text-[11px] text-red-700 font-semibold">
+          <div className="mt-4 pt-3 border-t border-red-200/60 dark:border-red-500/20 flex items-center justify-between text-[11px] text-red-700 dark:text-red-300 font-semibold">
             <span className="flex items-center gap-1">
-              <AlertTriangle className="w-3.5 h-3.5 text-red-500" />
+              <AlertTriangle className="w-3.5 h-3.5 text-red-500 dark:text-red-400" />
               <span>Bloqueo preventivo</span>
             </span>
-            <span className="font-mono text-red-600 font-medium">No certificables</span>
+            <span className="font-mono text-red-600 dark:text-red-300/90 font-medium">No certificables</span>
           </div>
         </motion.div>
       </div>

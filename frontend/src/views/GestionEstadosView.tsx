@@ -793,7 +793,7 @@ export const GestionEstadosView: React.FC = () => {
           className="bg-white rounded-2xl border border-[#E5ECE6] shadow-sm overflow-hidden"
         >
           {/* Header de la Ficha */}
-          <div className="p-6 bg-gradient-to-r from-neutral-50 to-white border-b border-[#E5ECE6] flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="p-6 bg-gradient-to-r from-neutral-50 to-white dark:from-[#0E262E] dark:to-[#0B2027] border-b border-[#E5ECE6] flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-xs font-mono font-bold text-[#15803D] uppercase tracking-wider">
