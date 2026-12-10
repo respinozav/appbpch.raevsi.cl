@@ -47,6 +47,8 @@ log "Commit desplegado: $DEPLOYED_COMMIT - '$COMMIT_MSG' ($COMMIT_AUTHOR)"
 if [ -d "$FRONTEND_DIR" ]; then
     log "Frontend detectado en $FRONTEND_DIR. Iniciando instalación y build..."
     cd "$FRONTEND_DIR"
+    sudo chown -R "${USER:-ubuntu}:www-data" "$FRONTEND_DIR" 2>/dev/null || true
+    sudo rm -rf "$FRONTEND_DIR/dist"
 
     # Verificar que npm esté disponible
     if command -v npm &> /dev/null; then
@@ -61,10 +63,11 @@ if [ -d "$FRONTEND_DIR" ]; then
         log "Compilando aplicación frontend para producción..."
         npm run build
 
-        if [ -d "$FRONTEND_DIR/dist" ]; then
+        if [ -f "$FRONTEND_DIR/dist/index.html" ] && grep -q "Bioplast Chile" "$FRONTEND_DIR/dist/index.html"; then
             log "Frontend compilado exitosamente en $FRONTEND_DIR/dist."
         else
-            log "ADVERTENCIA: No se encontró la carpeta $FRONTEND_DIR/dist tras el build."
+            log "ERROR: $FRONTEND_DIR/dist/index.html no contiene la aplicación Bioplast Chile."
+            exit 1
         fi
     else
         log "ERROR: npm no está instalado en el sistema. Omitiendo build de frontend."
@@ -139,14 +142,123 @@ else
     log "No se detectó directorio backend/. Omitiendo fase de backend."
 fi
 
-# 5. Comprobación y Recarga de Nginx
+# 5. Asegurar root correcto en Nginx para appbpch.raevsi.cl, comprobar y recargar
+log "Verificando directiva root de Nginx para appbpch.raevsi.cl..."
+sudo python3 - <<'PYEOF'
+import glob
+import os
+import re
+import shutil
+
+TARGET_ROOT = "/var/www/appbpch.raevsi.cl/frontend/dist"
+candidates = set()
+for pattern in ("/etc/nginx/sites-enabled/*", "/etc/nginx/conf.d/*.conf"):
+    for p in glob.glob(pattern):
+        real = os.path.realpath(p)
+        if os.path.isfile(real):
+            candidates.add(real)
+if os.path.isfile("/etc/nginx/nginx.conf"):
+    candidates.add("/etc/nginx/nginx.conf")
+
+def fix_content(content: str):
+    lines = content.splitlines(keepends=True)
+    out = []
+    in_srv = False
+    depth = 0
+    srv_lines = []
+    changed = False
+
+    def process_block(block_lines):
+        nonlocal changed
+        b_depth = 0
+        b_in_sname = False
+        has_domain = False
+        for raw in block_lines:
+            clean = re.sub(r"#.*", "", raw)
+            opens = clean.count("{")
+            closes = clean.count("}")
+            if b_depth == 1 and (re.match(r"^\s*server_name(?:\s|$)", clean) or b_in_sname):
+                toks = [t.rstrip(";") for t in clean.split()]
+                if "appbpch.raevsi.cl" in toks:
+                    has_domain = True
+                b_in_sname = ";" not in clean
+            b_depth += opens - closes
+
+        if not has_domain:
+            return block_lines
+
+        new_block = []
+        b_depth = 0
+        in_loc_root = False
+        for raw in block_lines:
+            clean = re.sub(r"#.*", "", raw)
+            opens = clean.count("{")
+            closes = clean.count("}")
+            replaced = raw
+            if b_depth == 1 and re.match(r"^\s*location\s+/\s*\{", clean):
+                in_loc_root = True
+            if b_depth == 1 or (b_depth == 2 and in_loc_root):
+                m = re.match(r"^(\s*root\s+)([^;\s]+)(\s*;.*)$", raw)
+                if m and m.group(2) != TARGET_ROOT:
+                    print(f"Actualizando root de {m.group(2)} -> {TARGET_ROOT}")
+                    replaced = f"{m.group(1)}{TARGET_ROOT}{m.group(3)}"
+                    if raw.endswith("\n") and not replaced.endswith("\n"):
+                        replaced += "\n"
+                    changed = True
+            new_block.append(replaced)
+            b_depth += opens - closes
+            if b_depth < 2:
+                in_loc_root = False
+        return new_block
+
+    for raw in lines:
+        clean = re.sub(r"#.*", "", raw)
+        opens = clean.count("{")
+        closes = clean.count("}")
+        if not in_srv and re.match(r"^\s*server(?:\s*\{|\s*$)", clean):
+            in_srv = True
+            depth = 0
+            srv_lines = [raw]
+            depth += opens - closes
+            if depth <= 0 and (opens + closes) > 0:
+                out.extend(process_block(srv_lines))
+                in_srv = False
+                srv_lines = []
+        elif in_srv:
+            srv_lines.append(raw)
+            depth += opens - closes
+            if depth <= 0 and (opens + closes) > 0:
+                out.extend(process_block(srv_lines))
+                in_srv = False
+                srv_lines = []
+        else:
+            out.append(raw)
+    if srv_lines:
+        out.extend(srv_lines)
+    return "".join(out), changed
+
+for path in sorted(candidates):
+    with open(path, "r", encoding="utf-8", errors="replace") as f:
+        original = f.read()
+    updated, chg = fix_content(original)
+    if chg:
+        shutil.copy2(path, path + ".bpch.bak")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(updated)
+        print(f"Archivo Nginx actualizado: {path}")
+PYEOF
+
 log "Verificando sintaxis de configuración de Nginx..."
 if sudo nginx -t; then
+    sudo find /etc/nginx -name "*.bpch.bak" -delete 2>/dev/null || true
     log "Configuración de Nginx válida. Recargando servidor web..."
     sudo systemctl reload nginx
     log "Nginx recargado correctamente."
 else
-    log "ERROR: Error de sintaxis en la configuración de Nginx. No se recargó."
+    log "ERROR: Error de sintaxis en Nginx tras actualizar. Restaurando backups..."
+    for bak in $(sudo find /etc/nginx -name "*.bpch.bak" 2>/dev/null); do
+        sudo mv -f "$bak" "${bak%.bpch.bak}"
+    done
     exit 1
 fi
 
@@ -154,6 +266,18 @@ fi
 log "Ajustando permisos en $PROJECT_DIR para el usuario y grupo www-data..."
 sudo chown -R "${USER:-ubuntu}:www-data" "$PROJECT_DIR"
 sudo chmod -R 775 "$PROJECT_DIR"
+
+# Verificación final de que appbpch.raevsi.cl sirve el frontend correcto
+if command -v curl &> /dev/null; then
+    log "Verificando respuesta HTTPS local de appbpch.raevsi.cl..."
+    if curl -skL --resolve "appbpch.raevsi.cl:443:127.0.0.1" https://appbpch.raevsi.cl/ | grep -q "Bioplast Chile"; then
+        log "Verificación OK: appbpch.raevsi.cl sirve el portal Bioplast Chile."
+    else
+        log "ERROR: appbpch.raevsi.cl NO está sirviendo Bioplast Chile tras el despliegue."
+        sudo grep -rnE "server_name|root " /etc/nginx/sites-enabled /etc/nginx/conf.d /etc/nginx/nginx.conf 2>/dev/null || true
+        exit 1
+    fi
+fi
 
 # 7. Rotación de Logs de Despliegue (mantener los 15 más recientes)
 log "Limpiando logs antiguos (conservando los 15 más recientes)..."
