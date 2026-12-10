@@ -165,8 +165,7 @@ class SapCodigoInterno(Base):
     __table_args__ = {"schema": "bdbioplastchile"}
 
     uid = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, server_default=func.gen_random_uuid(), index=True)
-    codigosap = Column(String(100), unique=True, nullable=False, index=True)
-    codigointerno = Column(String(100), nullable=True, index=True)
+    codigointerno = Column(String(100), unique=True, nullable=False, index=True)
     articulo = Column(String(255), nullable=False, index=True)
     materia = Column(String(100), nullable=True)
     color = Column(String(100), nullable=True)

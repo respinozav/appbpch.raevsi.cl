@@ -273,10 +273,9 @@ class SessionConfigOut(BaseModel):
     updated_at: Optional[datetime] = None
     usuario_actualizador: Optional[str] = None
 
-# --- CODIGOS INTERNOS SAP ---
+# --- CODIGOS INTERNOS ---
 class SapCodigoInternoBase(BaseModel):
-    codigosap: str
-    codigointerno: Optional[str] = None
+    codigointerno: str
     articulo: str
     materia: Optional[str] = None
     color: Optional[str] = None
@@ -287,7 +286,6 @@ class SapCodigoInternoCreate(SapCodigoInternoBase):
     pass
 
 class SapCodigoInternoUpdate(BaseModel):
-    codigosap: Optional[str] = None
     codigointerno: Optional[str] = None
     articulo: Optional[str] = None
     materia: Optional[str] = None

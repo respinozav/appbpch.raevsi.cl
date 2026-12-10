@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 from contextlib import asynccontextmanager
 
@@ -13,9 +14,30 @@ from app.models.models import Role, User, Estado, ConfiguracionSistema
 from app.core.security import get_password_hash
 from app.api.endpoints import auth, users, production, certificates, public, dashboard, config, codigos_internos, operadores
 
+def migrate_sapcodigointerno_single_code():
+    """Elimina la columna redundante codigosap en bdbioplastchile.sapcodigointerno dejando solo codigointerno."""
+    with engine.begin() as conn:
+        has_codigosap = conn.execute(text("""
+            SELECT 1 FROM information_schema.columns
+            WHERE table_schema = 'bdbioplastchile'
+              AND table_name = 'sapcodigointerno'
+              AND column_name = 'codigosap'
+        """)).first()
+        if has_codigosap:
+            conn.execute(text("""
+                UPDATE bdbioplastchile.sapcodigointerno
+                SET codigointerno = codigosap
+                WHERE codigointerno IS NULL OR TRIM(codigointerno) = '';
+            """))
+            conn.execute(text("ALTER TABLE bdbioplastchile.sapcodigointerno ALTER COLUMN codigointerno SET NOT NULL;"))
+            conn.execute(text("ALTER TABLE bdbioplastchile.sapcodigointerno DROP CONSTRAINT IF EXISTS uq_codigosap;"))
+            conn.execute(text("DROP INDEX IF EXISTS bdbioplastchile.idx_sapcodigointerno_sap;"))
+            conn.execute(text("ALTER TABLE bdbioplastchile.sapcodigointerno DROP COLUMN IF EXISTS codigosap;"))
+
 def seed_initial_data():
     # Asegurar que todas las tablas existan en la base de datos
     Base.metadata.create_all(bind=engine)
+    migrate_sapcodigointerno_single_code()
 
     db: Session = SessionLocal()
     try:

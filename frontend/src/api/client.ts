@@ -47,7 +47,6 @@ export interface Estado {
 
 export interface SapCodigoInternoItem {
   uid: string;
-  codigosap: string;
   codigointerno: string;
   articulo: string;
   materia?: string;

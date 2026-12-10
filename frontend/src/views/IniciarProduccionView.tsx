@@ -17,9 +17,9 @@ export const IniciarProduccionView: React.FC<{ onNavigateToBatch?: (codigo: numb
   // Modo de operación: Nueva Tirada (lote nuevo) o Agregar Unidades (lote existente)
   const [mode, setMode] = useState<ProductionMode>('new_batch');
 
-  // Maestro Códigos Internos (SAP)
+  // Maestro Códigos Internos
   const [codigosInternos, setCodigosInternos] = useState<SapCodigoInternoItem[]>([]);
-  const [selectedCodigoSap, setSelectedCodigoSap] = useState<string>('');
+  const [selectedCodigoInterno, setSelectedCodigoInterno] = useState<string>('');
 
   // Maestro Operadores
   const [operadores, setOperadores] = useState<OperadorItem[]>([]);
@@ -101,9 +101,9 @@ export const IniciarProduccionView: React.FC<{ onNavigateToBatch?: (codigo: numb
     };
   }, []);
 
-  const handleSelectCodigoSap = (codigoSapVal: string) => {
-    setSelectedCodigoSap(codigoSapVal);
-    const found = codigosInternos.find(c => c.codigosap === codigoSapVal);
+  const handleSelectCodigoInterno = (codigoVal: string) => {
+    setSelectedCodigoInterno(codigoVal);
+    const found = codigosInternos.find(c => c.codigointerno === codigoVal);
     if (found) {
       setArticulo(found.articulo || '');
       setMaterial(found.materia ? found.materia.toUpperCase() : 'HDPE');
@@ -155,14 +155,14 @@ export const IniciarProduccionView: React.FC<{ onNavigateToBatch?: (codigo: numb
         material: material.trim().toUpperCase(),
         color_bidon: (colorBidon.trim() || 'TRANSPARENTE').toUpperCase(),
         color_asa: (colorAsa.trim() || 'VERDE').toUpperCase(),
-        codigosap: selectedCodigoSap ? selectedCodigoSap.trim() : undefined,
+        codigosap: selectedCodigoInterno ? selectedCodigoInterno.trim() : undefined,
       });
 
       setCreatedBatch(res);
       setSelectedTicketIndex(0);
 
       // Limpiar sección 1 tras emitir la tirada
-      setSelectedCodigoSap('');
+      setSelectedCodigoInterno('');
       setArticulo('');
       setMaterial('');
       setColorBidon('');
@@ -231,7 +231,7 @@ export const IniciarProduccionView: React.FC<{ onNavigateToBatch?: (codigo: numb
   const previewTicket: ProductionTicket = mode === 'new_batch' ? {
     uid: '00000000-0000-0000-0000-000000000000',
     codigo_interno: 110000000,
-    codigosap: selectedCodigoSap || 'SIN SELECCIONAR',
+    codigosap: selectedCodigoInterno || 'SIN SELECCIONAR',
     fecha: new Date().toISOString(),
     numero_maquina: numeroMaquina !== '' ? Number(numeroMaquina) : 7,
     turno: Number(turno) || 1,
@@ -391,14 +391,14 @@ export const IniciarProduccionView: React.FC<{ onNavigateToBatch?: (codigo: numb
                         <span>Seleccionar Artículo por Código Interno</span>
                       </label>
                       <select
-                        value={selectedCodigoSap}
-                        onChange={(e) => handleSelectCodigoSap(e.target.value)}
+                        value={selectedCodigoInterno}
+                        onChange={(e) => handleSelectCodigoInterno(e.target.value)}
                         className="w-full px-3 py-2 text-xs rounded-xl border border-[#E5ECE6] focus:border-[#15803D] bg-white font-medium"
                       >
                         <option value="">-- Seleccionar Código Interno --</option>
                         {codigosInternos.map(c => (
-                          <option key={c.uid} value={c.codigosap}>
-                            {c.codigosap} · {c.articulo} ({c.materia || 'HDPE'})
+                          <option key={c.uid} value={c.codigointerno}>
+                            {c.codigointerno} · {c.articulo} ({c.materia || 'HDPE'})
                           </option>
                         ))}
                       </select>
@@ -588,7 +588,7 @@ export const IniciarProduccionView: React.FC<{ onNavigateToBatch?: (codigo: numb
               <div className="pt-2">
                 <button
                   type="submit"
-                  disabled={submitting || !selectedCodigoSap || !articulo.trim()}
+                  disabled={submitting || !selectedCodigoInterno || !articulo.trim()}
                   className="w-full py-3.5 px-6 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-[#15803D] to-[#22C55E] hover:opacity-95 active:scale-[0.99] transition shadow-lg shadow-[#15803D]/25 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none"
                 >
                   {submitting ? (
@@ -603,7 +603,7 @@ export const IniciarProduccionView: React.FC<{ onNavigateToBatch?: (codigo: numb
                     </>
                   )}
                 </button>
-                {(!selectedCodigoSap || !articulo.trim()) && (
+                {(!selectedCodigoInterno || !articulo.trim()) && (
                   <p className="text-center text-xs text-amber-700 mt-2.5 font-medium flex items-center justify-center gap-1.5 bg-amber-50 py-2 px-3 rounded-lg border border-amber-200">
                     <AlertCircle className="w-3.5 h-3.5 shrink-0 text-amber-600" />
                     <span>Seleccione un Artículo por Código Interno para habilitar la emisión</span>

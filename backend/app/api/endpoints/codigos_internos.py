@@ -12,11 +12,11 @@ from app.schemas.schemas import (
 )
 from app.core.security import get_current_user
 
-router = APIRouter(prefix="/codigos-internos", tags=["Códigos Internos SAP"])
+router = APIRouter(prefix="/codigos-internos", tags=["Códigos Internos"])
 
 @router.get("", response_model=dict)
 def list_codigos_internos(
-    search: Optional[str] = Query(None, description="Búsqueda por código SAP, código interno o artículo"),
+    search: Optional[str] = Query(None, description="Búsqueda por código interno, artículo, materia o color"),
     page: int = Query(1, ge=1),
     limit: int = Query(20, ge=5, le=100),
     db: Session = Depends(get_db),
@@ -28,7 +28,6 @@ def list_codigos_internos(
         term = f"%{search.strip()}%"
         query = query.filter(
             or_(
-                SapCodigoInterno.codigosap.ilike(term),
                 SapCodigoInterno.codigointerno.ilike(term),
                 SapCodigoInterno.articulo.ilike(term),
                 SapCodigoInterno.materia.ilike(term),
@@ -72,19 +71,17 @@ def create_codigo_interno(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    # Validar unicidad del codigo SAP
-    codigosap = payload.codigosap.strip()
-    exist_sap = db.query(SapCodigoInterno).filter(SapCodigoInterno.codigosap == codigosap).first()
-    if exist_sap:
-        raise HTTPException(status_code=400, detail=f"El código SAP '{codigosap}' ya existe.")
+    codigointerno = payload.codigointerno.strip()
+    if not codigointerno:
+        raise HTTPException(status_code=400, detail="El código interno es obligatorio.")
 
-    # El código SAP es el único código interno oficial
-    codigointerno = payload.codigointerno.strip() if payload.codigointerno else codigosap
+    exist = db.query(SapCodigoInterno).filter(SapCodigoInterno.codigointerno == codigointerno).first()
+    if exist:
+        raise HTTPException(status_code=400, detail=f"El código interno '{codigointerno}' ya existe.")
 
     now = datetime.now(timezone.utc)
     new_item = SapCodigoInterno(
         uid=uuid.uuid4(),
-        codigosap=codigosap,
         codigointerno=codigointerno,
         articulo=payload.articulo.strip(),
         materia=payload.materia.strip() if payload.materia else None,
@@ -110,15 +107,15 @@ def update_codigo_interno(
     if not item:
         raise HTTPException(status_code=404, detail="Código interno no encontrado")
 
-    if payload.codigosap and payload.codigosap.strip() != item.codigosap:
-        exist = db.query(SapCodigoInterno).filter(SapCodigoInterno.codigosap == payload.codigosap.strip()).first()
-        if exist:
-            raise HTTPException(status_code=400, detail=f"El código SAP '{payload.codigosap}' ya está en uso.")
-        item.codigosap = payload.codigosap.strip()
-        item.codigointerno = item.codigosap
-
     if payload.codigointerno is not None:
-        item.codigointerno = payload.codigointerno.strip() if payload.codigointerno else item.codigosap
+        new_code = payload.codigointerno.strip()
+        if not new_code:
+            raise HTTPException(status_code=400, detail="El código interno no puede estar vacío.")
+        if new_code != item.codigointerno:
+            exist = db.query(SapCodigoInterno).filter(SapCodigoInterno.codigointerno == new_code).first()
+            if exist:
+                raise HTTPException(status_code=400, detail=f"El código interno '{new_code}' ya está en uso.")
+            item.codigointerno = new_code
 
     if payload.articulo is not None:
         item.articulo = payload.articulo.strip()

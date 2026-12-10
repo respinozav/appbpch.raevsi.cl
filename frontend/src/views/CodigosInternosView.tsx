@@ -19,7 +19,7 @@ export const CodigosInternosView: React.FC = () => {
   const [showModal, setShowModal] = useState(false);
   const [editingItem, setEditingItem] = useState<SapCodigoInternoItem | null>(null);
   const [form, setForm] = useState({
-    codigosap: '',
+    codigointerno: '',
     articulo: '',
     materia: '',
     color: '',
@@ -64,7 +64,7 @@ export const CodigosInternosView: React.FC = () => {
   const handleOpenCreate = () => {
     setEditingItem(null);
     setForm({
-      codigosap: '',
+      codigointerno: '',
       articulo: '',
       materia: 'HDPE Polietileno',
       color: 'Blanco',
@@ -78,7 +78,7 @@ export const CodigosInternosView: React.FC = () => {
   const handleOpenEdit = (item: SapCodigoInternoItem) => {
     setEditingItem(item);
     setForm({
-      codigosap: item.codigosap,
+      codigointerno: item.codigointerno,
       articulo: item.articulo,
       materia: item.materia || '',
       color: item.color || '',
@@ -91,8 +91,8 @@ export const CodigosInternosView: React.FC = () => {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.codigosap.trim() || !form.articulo.trim()) {
-      setFormError('El Código SAP (Código Interno) y el Artículo son obligatorios.');
+    if (!form.codigointerno.trim() || !form.articulo.trim()) {
+      setFormError('El Código Interno y el Artículo son obligatorios.');
       return;
     }
 
@@ -101,8 +101,7 @@ export const CodigosInternosView: React.FC = () => {
     try {
       if (editingItem) {
         await api.updateCodigoInterno(editingItem.uid, {
-          codigosap: form.codigosap.trim(),
-          codigointerno: form.codigosap.trim(),
+          codigointerno: form.codigointerno.trim(),
           articulo: form.articulo.trim(),
           materia: form.materia.trim() || undefined,
           color: form.color.trim() || undefined,
@@ -111,8 +110,7 @@ export const CodigosInternosView: React.FC = () => {
         });
       } else {
         await api.createCodigoInterno({
-          codigosap: form.codigosap.trim(),
-          codigointerno: form.codigosap.trim(),
+          codigointerno: form.codigointerno.trim(),
           articulo: form.articulo.trim(),
           materia: form.materia.trim() || undefined,
           color: form.color.trim() || undefined,
@@ -152,17 +150,17 @@ export const CodigosInternosView: React.FC = () => {
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-[#15803D]" />
             <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#15803D]">
-              Maestros de Planta · Catálogo SAP
+              Maestros de Planta · Catálogo de Códigos Internos
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-display font-extrabold text-[#0D3B22] tracking-tight mt-1 flex items-center gap-3">
-            <span>Códigos Internos & SAP</span>
+            <span>Códigos Internos</span>
             <span className="px-2.5 py-0.5 text-xs font-mono font-bold rounded-full bg-[#EEF6F0] text-[#15803D] border border-[#15803D]/20">
               {totalCount} registrados
             </span>
           </h1>
           <p className="text-xs sm:text-sm text-neutral-500 mt-1">
-            Catálogo maestro de artículos: el <strong>Código SAP</strong> es el código interno oficial del sistema con sus materias primas y colores estandarizados.
+            Catálogo maestro de artículos: el <strong>Código Interno</strong> es el identificador oficial del sistema con sus materias primas y colores estandarizados.
           </p>
         </div>
 
@@ -171,7 +169,7 @@ export const CodigosInternosView: React.FC = () => {
           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0D3B22] hover:bg-[#15803D] text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" />
-          <span>+ Nuevo Código SAP</span>
+          <span>Nuevo Código Interno</span>
         </button>
       </div>
 
@@ -181,7 +179,7 @@ export const CodigosInternosView: React.FC = () => {
           <Search className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
-            placeholder="Buscar por Código SAP o Artículo..."
+            placeholder="Buscar por Código Interno o Artículo..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm rounded-xl border border-[#E5ECE6] focus:outline-none focus:border-[#15803D] focus:ring-4 focus:ring-[#15803D]/10 bg-[#F7FAF7]/50"
@@ -217,14 +215,14 @@ export const CodigosInternosView: React.FC = () => {
           </div>
         ) : items.length === 0 ? (
           <div className="p-12 text-center text-sm text-neutral-400">
-            No se encontraron registros en el catálogo. Presiona <strong>"+ Nuevo Código SAP"</strong> para registrar el primero.
+            No se encontraron registros en el catálogo. Presiona <strong>"Nuevo Código Interno"</strong> para registrar el primero.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="bg-[#EEF6F0]/60 border-b border-[#E5ECE6] text-neutral-700 font-bold uppercase text-[10px]">
-                  <th className="p-3.5 pl-6">Código SAP / Interno</th>
+                  <th className="p-3.5 pl-6">Código Interno</th>
                   <th className="p-3.5">Artículo / Envase</th>
                   <th className="p-3.5">Materia Prima</th>
                   <th className="p-3.5">Color Bidón / Asa</th>
@@ -238,7 +236,7 @@ export const CodigosInternosView: React.FC = () => {
                     <td className="p-3.5 pl-6 font-mono font-bold text-[#0D3B22]">
                       <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#EEF6F0] text-[#15803D] border border-[#15803D]/20">
                         <Barcode className="w-3.5 h-3.5" />
-                        <span>{it.codigosap}</span>
+                        <span>{it.codigointerno}</span>
                       </div>
                     </td>
                     <td className="p-3.5 font-semibold text-neutral-900">
@@ -325,7 +323,7 @@ export const CodigosInternosView: React.FC = () => {
               <div className="flex justify-between items-center mb-4 pb-2 border-b border-[#E5ECE6]">
                 <h3 className="font-bold text-base text-[#0D3B22] flex items-center gap-2">
                   <Barcode className="w-5 h-5 text-[#15803D]" />
-                  <span>{editingItem ? 'Editar Código SAP' : 'Nuevo Código SAP / Interno'}</span>
+                  <span>{editingItem ? 'Editar Código Interno' : 'Nuevo Código Interno'}</span>
                 </h3>
                 <button
                   onClick={() => setShowModal(false)}
@@ -344,18 +342,18 @@ export const CodigosInternosView: React.FC = () => {
               <form onSubmit={handleSave} className="space-y-4 text-xs">
                 <div>
                   <label className="block font-semibold text-neutral-700 mb-1">
-                    Código SAP (Código Interno Oficial) <span className="text-red-500">*</span>
+                    Código Interno Oficial <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="text"
                     required
-                    value={form.codigosap}
-                    onChange={(e) => setForm({ ...form, codigosap: e.target.value })}
-                    placeholder="Ej. SAP-10024"
+                    value={form.codigointerno}
+                    onChange={(e) => setForm({ ...form, codigointerno: e.target.value })}
+                    placeholder="Ej. 100000012"
                     className="w-full px-3 py-2 text-xs rounded-xl border border-[#E5ECE6] focus:outline-none focus:border-[#15803D] font-mono font-bold uppercase"
                   />
                   <span className="block text-[10px] text-neutral-400 mt-1">
-                    Este código reemplaza el código interno anterior y se imprimirá en los tickets Zebra.
+                    Este código es el identificador único del artículo y se imprimirá en los tickets Zebra.
                   </span>
                 </div>
 
@@ -444,7 +442,7 @@ export const CodigosInternosView: React.FC = () => {
                     className="px-4 py-2 rounded-xl bg-[#0D3B22] text-white hover:bg-[#15803D] font-semibold transition flex items-center gap-1.5"
                   >
                     {saving ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : null}
-                    <span>{editingItem ? 'Guardar Cambios' : 'Registrar Código SAP'}</span>
+                    <span>{editingItem ? 'Guardar Cambios' : 'Registrar Código Interno'}</span>
                   </button>
                 </div>
               </form>
@@ -473,11 +471,11 @@ export const CodigosInternosView: React.FC = () => {
               <div className="flex items-center gap-3 text-red-600 mb-3">
                 <AlertTriangle className="w-6 h-6 shrink-0" />
                 <h3 className="font-bold text-base text-neutral-900">
-                  ¿Eliminar Código SAP?
+                  ¿Eliminar Código Interno?
                 </h3>
               </div>
               <p className="text-xs text-neutral-600 mb-5 leading-relaxed">
-                Estás a punto de eliminar el artículo <strong>{deletingItem.codigosap} - {deletingItem.articulo}</strong> del catálogo maestro.
+                Estás a punto de eliminar el artículo <strong>{deletingItem.codigointerno} - {deletingItem.articulo}</strong> del catálogo maestro.
               </p>
               <div className="flex justify-end gap-2">
                 <button
