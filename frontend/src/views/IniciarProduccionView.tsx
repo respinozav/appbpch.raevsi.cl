@@ -4,6 +4,7 @@ import {
   OperadorItem, LoteItemSummary 
 } from '../api/client';
 import { ZebraLabel } from '../components/ZebraLabel';
+import { CodigoInternoCombobox } from '../components/CodigoInternoCombobox';
 import { ZebraConfig, getStoredZebraConfig } from '../utils/zebraConfig';
 import { 
   PlusCircle, Printer, CheckCircle2, AlertCircle, RefreshCw, 
@@ -386,22 +387,20 @@ export const IniciarProduccionView: React.FC<{ onNavigateToBatch?: (codigo: numb
                 <div className="space-y-3">
                   {codigosInternos.length > 0 && (
                     <div className="p-3 rounded-xl bg-[#F7FAF7] border border-[#E5ECE6]">
-                      <label className="block text-xs font-bold text-[#0D3B22] mb-1 flex items-center gap-1.5">
-                        <Barcode className="w-3.5 h-3.5 text-[#15803D]" />
-                        <span>Seleccionar Artículo por Código Interno</span>
+                      <label className="block text-xs font-bold text-[#0D3B22] mb-1.5 flex items-center justify-between gap-1.5">
+                        <span className="flex items-center gap-1.5">
+                          <Barcode className="w-3.5 h-3.5 text-[#15803D]" />
+                          <span>Seleccionar Artículo por Código Interno</span>
+                        </span>
+                        <span className="text-[10px] font-mono text-neutral-400 font-normal">
+                          {codigosInternos.length} en catálogo
+                        </span>
                       </label>
-                      <select
+                      <CodigoInternoCombobox
+                        items={codigosInternos}
                         value={selectedCodigoInterno}
-                        onChange={(e) => handleSelectCodigoInterno(e.target.value)}
-                        className="w-full px-3 py-2 text-xs rounded-xl border border-[#E5ECE6] focus:border-[#15803D] bg-white font-medium"
-                      >
-                        <option value="">-- Seleccionar Código Interno --</option>
-                        {codigosInternos.map(c => (
-                          <option key={c.uid} value={c.codigointerno}>
-                            {c.codigointerno} · {c.articulo} ({c.materia || 'HDPE'})
-                          </option>
-                        ))}
-                      </select>
+                        onChange={handleSelectCodigoInterno}
+                      />
                     </div>
                   )}
 
