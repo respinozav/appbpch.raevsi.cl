@@ -4,11 +4,14 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
+from app.core.config import settings
 from app.db.session import Base
+
+DB_SCHEMA = settings.DB_SCHEMA
 
 class Role(Base):
     __tablename__ = "roles"
-    __table_args__ = {"schema": "bdbioplastchile"}
+    __table_args__ = {"schema": DB_SCHEMA}
 
     uid = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, server_default=func.gen_random_uuid(), index=True)
     nombre = Column(String(50), unique=True, nullable=False)
@@ -22,10 +25,10 @@ class Role(Base):
 
 class RolModulo(Base):
     __tablename__ = "rol_modulos"
-    __table_args__ = {"schema": "bdbioplastchile"}
+    __table_args__ = {"schema": DB_SCHEMA}
 
     uid = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, server_default=func.gen_random_uuid(), index=True)
-    rol_uid = Column(UUID(as_uuid=True), ForeignKey("bdbioplastchile.roles.uid", ondelete="CASCADE"), nullable=False)
+    rol_uid = Column(UUID(as_uuid=True), ForeignKey(f"{DB_SCHEMA}.roles.uid", ondelete="CASCADE"), nullable=False)
     modulo_id = Column(String(50), nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
@@ -34,13 +37,13 @@ class RolModulo(Base):
 
 class User(Base):
     __tablename__ = "usuarios"
-    __table_args__ = {"schema": "bdbioplastchile"}
+    __table_args__ = {"schema": DB_SCHEMA}
 
     uid = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, server_default=func.gen_random_uuid(), index=True)
     nombre_completo = Column(String(255), nullable=False)
     correo = Column(String(255), unique=True, nullable=False, index=True)
     password_hash = Column(String(255), nullable=False)
-    rol_uid = Column(UUID(as_uuid=True), ForeignKey("bdbioplastchile.roles.uid"), nullable=False)
+    rol_uid = Column(UUID(as_uuid=True), ForeignKey(f"{DB_SCHEMA}.roles.uid"), nullable=False)
     activo = Column(Boolean, default=True, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
@@ -51,7 +54,7 @@ class User(Base):
 
 class Estado(Base):
     __tablename__ = "estados"
-    __table_args__ = {"schema": "bdbioplastchile"}
+    __table_args__ = {"schema": DB_SCHEMA}
 
     uid = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, server_default=func.gen_random_uuid(), index=True)
     nombre = Column(String(50), unique=True, nullable=False)
@@ -63,7 +66,7 @@ class Estado(Base):
 
 class Production(Base):
     __tablename__ = "production"
-    __table_args__ = {"schema": "bdbioplastchile"}
+    __table_args__ = {"schema": DB_SCHEMA}
 
     uid = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, server_default=func.gen_random_uuid(), index=True)
     codigo_interno = Column(BigInteger, nullable=False, index=True)
@@ -81,8 +84,8 @@ class Production(Base):
     material = Column(String(100), nullable=False)
     color_bidon = Column(String(100), nullable=False)
     color_asa = Column(String(100), nullable=False)
-    uid_estado = Column(UUID(as_uuid=True), ForeignKey("bdbioplastchile.estados.uid"), nullable=False, index=True)
-    usuario_creador_uid = Column(UUID(as_uuid=True), ForeignKey("bdbioplastchile.usuarios.uid"), nullable=True)
+    uid_estado = Column(UUID(as_uuid=True), ForeignKey(f"{DB_SCHEMA}.estados.uid"), nullable=False, index=True)
+    usuario_creador_uid = Column(UUID(as_uuid=True), ForeignKey(f"{DB_SCHEMA}.usuarios.uid"), nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
@@ -94,13 +97,13 @@ class Production(Base):
 
 class HistorialEstado(Base):
     __tablename__ = "historial_estados"
-    __table_args__ = {"schema": "bdbioplastchile"}
+    __table_args__ = {"schema": DB_SCHEMA}
 
     uid = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, server_default=func.gen_random_uuid(), index=True)
-    production_uid = Column(UUID(as_uuid=True), ForeignKey("bdbioplastchile.production.uid"), nullable=False, index=True)
-    estado_anterior_uid = Column(UUID(as_uuid=True), ForeignKey("bdbioplastchile.estados.uid"), nullable=True)
-    estado_nuevo_uid = Column(UUID(as_uuid=True), ForeignKey("bdbioplastchile.estados.uid"), nullable=False)
-    usuario_uid = Column(UUID(as_uuid=True), ForeignKey("bdbioplastchile.usuarios.uid"), nullable=True)
+    production_uid = Column(UUID(as_uuid=True), ForeignKey(f"{DB_SCHEMA}.production.uid"), nullable=False, index=True)
+    estado_anterior_uid = Column(UUID(as_uuid=True), ForeignKey(f"{DB_SCHEMA}.estados.uid"), nullable=True)
+    estado_nuevo_uid = Column(UUID(as_uuid=True), ForeignKey(f"{DB_SCHEMA}.estados.uid"), nullable=False)
+    usuario_uid = Column(UUID(as_uuid=True), ForeignKey(f"{DB_SCHEMA}.usuarios.uid"), nullable=True)
     fecha_hora = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     observaciones = Column(Text, nullable=True)
 
@@ -112,11 +115,11 @@ class HistorialEstado(Base):
 
 class Certificado(Base):
     __tablename__ = "certificados"
-    __table_args__ = {"schema": "bdbioplastchile"}
+    __table_args__ = {"schema": DB_SCHEMA}
 
     uid = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, server_default=func.gen_random_uuid(), index=True)
     numero_certificado = Column(String(50), nullable=False)
-    production_uid = Column(UUID(as_uuid=True), ForeignKey("bdbioplastchile.production.uid"), nullable=False)
+    production_uid = Column(UUID(as_uuid=True), ForeignKey(f"{DB_SCHEMA}.production.uid"), nullable=False)
     codigo_interno = Column(BigInteger, nullable=False)
     lote = Column(BigInteger, nullable=False)
     cliente = Column(String(255), default="ALIASE")
@@ -132,25 +135,25 @@ class Certificado(Base):
 
 class ConfiguracionSistema(Base):
     __tablename__ = "configuracion_sistema"
-    __table_args__ = {"schema": "bdbioplastchile"}
+    __table_args__ = {"schema": DB_SCHEMA}
 
     uid = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, server_default=func.gen_random_uuid(), index=True)
     clave = Column(String(100), unique=True, nullable=False, index=True)
     valor = Column(Text, nullable=False)
     descripcion = Column(Text, nullable=True)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
-    usuario_actualizador_uid = Column(UUID(as_uuid=True), ForeignKey("bdbioplastchile.usuarios.uid"), nullable=True)
+    usuario_actualizador_uid = Column(UUID(as_uuid=True), ForeignKey(f"{DB_SCHEMA}.usuarios.uid"), nullable=True)
 
     usuario_actualizador = relationship("User")
 
 
 class AuditoriaLogin(Base):
     __tablename__ = "auditoria_logins"
-    __table_args__ = {"schema": "bdbioplastchile"}
+    __table_args__ = {"schema": DB_SCHEMA}
 
     uid = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, server_default=func.gen_random_uuid(), index=True)
     correo = Column(String(255), nullable=False)
-    usuario_uid = Column(UUID(as_uuid=True), ForeignKey("bdbioplastchile.usuarios.uid", ondelete="SET NULL"), nullable=True)
+    usuario_uid = Column(UUID(as_uuid=True), ForeignKey(f"{DB_SCHEMA}.usuarios.uid", ondelete="SET NULL"), nullable=True)
     exitoso = Column(Boolean, default=False, nullable=False)
     ip_origen = Column(String(100), nullable=True)
     user_agent = Column(Text, nullable=True)
@@ -162,7 +165,7 @@ class AuditoriaLogin(Base):
 
 class SapCodigoInterno(Base):
     __tablename__ = "sapcodigointerno"
-    __table_args__ = {"schema": "bdbioplastchile"}
+    __table_args__ = {"schema": DB_SCHEMA}
 
     uid = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, server_default=func.gen_random_uuid(), index=True)
     codigointerno = Column(String(100), unique=True, nullable=False, index=True)
@@ -177,7 +180,7 @@ class SapCodigoInterno(Base):
 
 class Operador(Base):
     __tablename__ = "operador"
-    __table_args__ = {"schema": "bdbioplastchile"}
+    __table_args__ = {"schema": DB_SCHEMA}
 
     uid = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, server_default=func.gen_random_uuid(), index=True)
     nombre = Column(String(150), nullable=False, index=True)

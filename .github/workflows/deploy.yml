@@ -1,32 +1,112 @@
-name: Deploy Bash Script to AWS
+name: Deploy Bioplast Chile to AWS Production
+
 on:
   push:
     branches:
       - main
   workflow_dispatch:
+
 jobs:
   deploy:
+    name: Build & Deploy Production
     runs-on: ubuntu-latest
     environment: production
+
     steps:
-      - name: Ejecutar comandos de despliegue vía SSH
-        uses: appleboy/ssh-action@v1.0.3
+      - name: Validar variables y secretos de producción
+        env:
+          AWS_HOST: ${{ vars.AWS_HOST }}
+          AWS_USERNAME: ${{ vars.AWS_USERNAME }}
+          AWS_PRIVATE_KEY: ${{ secrets.AWS_PRIVATE_KEY }}
+          AWS_HOST_BD: ${{ vars.AWS_HOST_BD }}
+          AWS_SCHEME_BD: ${{ vars.AWS_SCHEME_BD }}
+          AWS_USER_BD: ${{ vars.AWS_USER_BD }}
+          AWS_PASSWORD_BD: ${{ secrets.AWS_PASSWORD_BD }}
+        run: |
+          set -e
+          for var_name in AWS_HOST AWS_USERNAME AWS_PRIVATE_KEY AWS_HOST_BD AWS_SCHEME_BD AWS_USER_BD AWS_PASSWORD_BD; do
+            eval "val=\${$var_name:-}"
+            if [ -z "$val" ]; then
+              echo "::error::Falta configurar '$var_name' en el entorno 'production' de GitHub."
+              exit 1
+            fi
+          done
+          echo "Variables y secretos de entorno production verificados."
+
+      - name: Generar archivo .env de producción
+        env:
+          AWS_HOST_BD: ${{ vars.AWS_HOST_BD }}
+          AWS_SCHEME_BD: ${{ vars.AWS_SCHEME_BD }}
+          AWS_USER_BD: ${{ vars.AWS_USER_BD }}
+          AWS_PASSWORD_BD: ${{ secrets.AWS_PASSWORD_BD }}
+        run: |
+          python3 - <<'PYEOF'
+          import os
+          lines = [
+              f"DB_HOST={os.environ['AWS_HOST_BD'].strip()}",
+              "DB_PORT=5432",
+              f"DB_USER={os.environ['AWS_USER_BD'].strip()}",
+              f"DB_PASSWORD={os.environ['AWS_PASSWORD_BD']}",
+              "DB_NAME=postgres",
+              f"DB_SCHEMA={os.environ['AWS_SCHEME_BD'].strip()}",
+              "PUBLIC_DOMAIN=https://appbpch.raevsi.cl",
+          ]
+          with open("/tmp/appbpch-backend.env", "w", encoding="utf-8", newline="\n") as f:
+              f.write("\n".join(lines) + "\n")
+          os.chmod("/tmp/appbpch-backend.env", 0o600)
+          PYEOF
+
+      - name: Configurar agente SSH
+        uses: webfactory/ssh-agent@v0.9.0
         with:
-          host: ${{ secrets.AWS_HOST }}
-          username: ${{ secrets.AWS_USERNAME }}
-          key: ${{ secrets.AWS_PRIVATE_KEY }}
-          script: |
-            if [ ! -d "/var/www/appbpch.raevsi.cl/.git" ]; then
-              echo "Repositorio no encontrado en /var/www. Clonando..."
+          ssh-private-key: ${{ secrets.AWS_PRIVATE_KEY }}
+
+      - name: Registrar host AWS en known_hosts
+        env:
+          AWS_HOST: ${{ vars.AWS_HOST }}
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -H "$AWS_HOST" >> ~/.ssh/known_hosts
+
+      - name: Subir .env y ejecutar despliegue en AWS
+        env:
+          AWS_HOST: ${{ vars.AWS_HOST }}
+          AWS_USERNAME: ${{ vars.AWS_USERNAME }}
+        run: |
+          set -euo pipefail
+          trap 'rm -f /tmp/appbpch-backend.env' EXIT
+
+          if ! ssh "${AWS_USERNAME}@${AWS_HOST}" "test -d /var/www/appbpch.raevsi.cl/.git"; then
+            echo "Repositorio no encontrado en /var/www. Clonando..."
+            ssh "${AWS_USERNAME}@${AWS_HOST}" '
               sudo mkdir -p /var/www/appbpch.raevsi.cl
               sudo chown -R $USER:www-data /var/www/appbpch.raevsi.cl
               sudo chmod -R 775 /var/www/appbpch.raevsi.cl
               git clone https://github.com/respinozav/appbpch.raevsi.cl.git /var/www/appbpch.raevsi.cl
-            fi
+            '
+          fi
+
+          scp /tmp/appbpch-backend.env "${AWS_USERNAME}@${AWS_HOST}:/tmp/appbpch-backend.env"
+          rm -f /tmp/appbpch-backend.env
+
+          ssh "${AWS_USERNAME}@${AWS_HOST}" '
+            set -euo pipefail
             cd /var/www/appbpch.raevsi.cl
             git fetch origin main
             git reset --hard origin/main || git pull origin main
+
+            mkdir -p /var/www/appbpch.raevsi.cl/backend
+            if [ -f /var/www/appbpch.raevsi.cl/backend/.env ]; then
+              EXISTING_SECRET=$(grep -E "^SECRET_KEY=" /var/www/appbpch.raevsi.cl/backend/.env | head -n1 || true)
+              if [ -n "$EXISTING_SECRET" ]; then
+                printf "%s\n" "$EXISTING_SECRET" >> /tmp/appbpch-backend.env
+              fi
+            fi
+
+            mv -f /tmp/appbpch-backend.env /var/www/appbpch.raevsi.cl/backend/.env
+            sudo chown "${USER:-ubuntu}:www-data" /var/www/appbpch.raevsi.cl/backend/.env
+            sudo chmod 640 /var/www/appbpch.raevsi.cl/backend/.env
+
             cd /var/www/appbpch.raevsi.cl/deploy
             bash deploy.sh
-            sudo systemctl daemon-reload
-            sudo systemctl restart appbpch || true
+          '

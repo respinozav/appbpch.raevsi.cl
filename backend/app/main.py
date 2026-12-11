@@ -15,24 +15,28 @@ from app.core.security import get_password_hash
 from app.api.endpoints import auth, users, production, certificates, public, dashboard, config, codigos_internos, operadores
 
 def migrate_sapcodigointerno_single_code():
-    """Elimina la columna redundante codigosap en bdbioplastchile.sapcodigointerno dejando solo codigointerno."""
+    """Elimina la columna redundante codigosap en sapcodigointerno dejando solo codigointerno."""
+    schema = settings.DB_SCHEMA
     with engine.begin() as conn:
-        has_codigosap = conn.execute(text("""
-            SELECT 1 FROM information_schema.columns
-            WHERE table_schema = 'bdbioplastchile'
-              AND table_name = 'sapcodigointerno'
-              AND column_name = 'codigosap'
-        """)).first()
+        has_codigosap = conn.execute(
+            text("""
+                SELECT 1 FROM information_schema.columns
+                WHERE table_schema = :schema
+                  AND table_name = 'sapcodigointerno'
+                  AND column_name = 'codigosap'
+            """),
+            {"schema": schema},
+        ).first()
         if has_codigosap:
-            conn.execute(text("""
-                UPDATE bdbioplastchile.sapcodigointerno
+            conn.execute(text(f"""
+                UPDATE {schema}.sapcodigointerno
                 SET codigointerno = codigosap
                 WHERE codigointerno IS NULL OR TRIM(codigointerno) = '';
             """))
-            conn.execute(text("ALTER TABLE bdbioplastchile.sapcodigointerno ALTER COLUMN codigointerno SET NOT NULL;"))
-            conn.execute(text("ALTER TABLE bdbioplastchile.sapcodigointerno DROP CONSTRAINT IF EXISTS uq_codigosap;"))
-            conn.execute(text("DROP INDEX IF EXISTS bdbioplastchile.idx_sapcodigointerno_sap;"))
-            conn.execute(text("ALTER TABLE bdbioplastchile.sapcodigointerno DROP COLUMN IF EXISTS codigosap;"))
+            conn.execute(text(f"ALTER TABLE {schema}.sapcodigointerno ALTER COLUMN codigointerno SET NOT NULL;"))
+            conn.execute(text(f"ALTER TABLE {schema}.sapcodigointerno DROP CONSTRAINT IF EXISTS uq_codigosap;"))
+            conn.execute(text(f"DROP INDEX IF EXISTS {schema}.idx_sapcodigointerno_sap;"))
+            conn.execute(text(f"ALTER TABLE {schema}.sapcodigointerno DROP COLUMN IF EXISTS codigosap;"))
 
 def seed_initial_data():
     # Asegurar que todas las tablas existan en la base de datos

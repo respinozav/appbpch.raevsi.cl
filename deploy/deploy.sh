@@ -266,6 +266,9 @@ fi
 log "Ajustando permisos en $PROJECT_DIR para el usuario y grupo www-data..."
 sudo chown -R "${USER:-ubuntu}:www-data" "$PROJECT_DIR"
 sudo chmod -R 775 "$PROJECT_DIR"
+if [ -f "$BACKEND_DIR/.env" ]; then
+    sudo chmod 640 "$BACKEND_DIR/.env"
+fi
 
 # Verificación final de que appbpch.raevsi.cl sirve el frontend correcto
 if command -v curl &> /dev/null; then

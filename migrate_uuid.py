@@ -1,15 +1,29 @@
+import re
+import sys
+from pathlib import Path
 import psycopg2
 import bcrypt
 
-password = r"aDxD*,r.lNk`5lY8eN+^ABk3T+*97W`N"
-host = "ls-b12cc9081f17b594187264e8c7fe42119a9bb93f.cgt2s428cp85.us-east-1.rds.amazonaws.com"
-user = "dbmasteruser"
+ROOT_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT_DIR / "backend"))
+from app.core.config import settings
 
-conn = psycopg2.connect(host=host, user=user, password=password, dbname="postgres", connect_timeout=10)
+schema = settings.DB_SCHEMA
+if not re.match(r"^[a-zA-Z_][a-zA-Z0-9_]*$", schema):
+    raise ValueError(f"Nombre de esquema inválido: {schema}")
+
+conn = psycopg2.connect(
+    host=settings.DB_HOST,
+    port=int(settings.DB_PORT),
+    user=settings.DB_USER,
+    password=settings.DB_PASSWORD,
+    dbname=settings.DB_NAME,
+    connect_timeout=10,
+)
 conn.autocommit = True
 cur = conn.cursor()
 
-cur.execute("SET search_path TO bdbioplastchile, bioplastchile, public;")
+cur.execute(f"SET search_path TO {schema}, bioplastchile, public;")
 
 print("Dropping old integer UID tables if exist...")
 cur.execute("DROP TABLE IF EXISTS certificados CASCADE;")
